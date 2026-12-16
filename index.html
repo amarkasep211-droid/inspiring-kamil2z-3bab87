@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BOT KAMIL2Z V4 — Demo</title>
+<style>
+:root{--bg:#050b17;--panel:#101d32;--line:#1e5a91;--blue:#168cff;--cyan:#55c5ff;--muted:#9bb2ce}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#102b4b 0,#050b17 48%);color:#eef6ff;font:15px Arial,sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:12px 15px;background:var(--blue);color:white;font-weight:700}
+button.secondary{background:#1b3553}button.danger{background:#a83245}button:disabled{opacity:.5;cursor:not-allowed}
+.hidden{display:none!important}.wrap{max-width:980px;margin:auto;padding:16px}.card{background:linear-gradient(145deg,#12223a,#0b1628);border:1px solid var(--line);border-radius:16px;padding:17px;margin:12px 0;box-shadow:0 8px 30px #0005}
+.brand{text-align:center;font-size:27px;font-weight:900;color:var(--cyan);letter-spacing:1px}.muted,small{color:var(--muted)}input,select,textarea{width:100%;padding:12px;margin:6px 0 12px;background:#071326;border:1px solid #31577d;color:white;border-radius:9px}
+label{display:block;color:#c7d9ed;font-size:13px;margin-top:8px}.row{display:flex;gap:9px;flex-wrap:wrap}.row>*{flex:1}.nav{display:flex;gap:7px;overflow:auto;padding:10px 0;position:sticky;top:0;background:#071326ee;z-index:2}.nav button{white-space:nowrap;padding:10px 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}.tile{background:#08172b;border:1px solid #244d75;border-radius:12px;padding:14px}.price{font-size:22px;font-weight:800;color:var(--cyan)}.tag{display:inline-block;border-radius:20px;background:#173d60;padding:5px 9px;font-size:11px}.status{color:#7ed2ff;font-weight:bold}.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}.actions button{flex:1;min-width:100px}.qr{border:1px dashed #4e83ad;border-radius:12px;padding:25px;text-align:center;color:var(--muted);background:#071326}.top{display:flex;justify-content:space-between;gap:10px;align-items:center}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:500px}td,th{text-align:left;padding:10px;border-bottom:1px solid #29435f;font-size:13px}footer{text-align:center;color:#718ba9;padding:22px;font-size:12px}
+</style></head>
+<body><div class="wrap">
+<section id="auth" class="card" style="max-width:430px;margin:7vh auto">
+<div class="brand">BOT KAMIL2Z</div><p class="muted" style="text-align:center">V4 • DEMO PRABAYAR</p>
+<h2 id="authHeading">Login</h2>
+<label>Username</label><input id="loginUser" autocomplete="username" placeholder="Masukkan username">
+<label>Password</label><input id="loginPass" type="password" autocomplete="current-password" placeholder="Masukkan password">
+<div class="actions"><button onclick="login()">LOGIN</button><button class="secondary" onclick="register()">DAFTAR</button></div>
+<p id="authMsg" class="muted"></p>
+<hr style="border-color:#24415f">
+<small>Akun demo OWNER: kamil2z / KAMIL2Z123<br>Tester: tester01 / TESTER123</small>
+</section>
+<section id="app" class="hidden">
+<header class="top card"><div><div class="brand" style="font-size:21px">BOT KAMIL2Z V4</div><small id="hello"></small></div><button class="secondary" onclick="logout()">Keluar</button></header>
+<nav class="nav" id="nav"></nav>
+<main id="pages">
+<section id="home" class="page card"><h2>Dashboard</h2><div class="grid">
+<div class="tile">Saldo demo<div class="price" id="saldoHome">Rp0</div></div>
+<div class="tile">Total pesanan<div class="price" id="countHome">0</div></div>
+<div class="tile">Role<div class="price" style="font-size:18px" id="roleHome">User</div></div></div>
+<p class="muted">Pilih produk, buat pesanan, lalu tentukan metode pembayaran QRIS atau WhatsApp.</p></section>
+<section id="produk" class="page hidden"><div class="card"><h2>Katalog Produk</h2><p class="muted">Harga demo Rp2.000 sampai Rp10.000.</p><div class="grid" id="catalog"></div></div></section>
+<section id="pesanan" class="page hidden"><div class="card"><h2>Pesanan Saya</h2><div id="myOrders"></div></div></section>
+<section id="profil" class="page hidden"><div class="card"><h2>Profil</h2><p>Username: <b id="profileUser"></b></p><p>Role: <b id="profileRole"></b></p><p>Status: <span class="status">Aktif (Demo)</span></p></div></section>
+<section id="owner" class="page hidden">
+<div class="card"><h2>Panel OWNER</h2><p class="muted">Kelola akun, saldo, role, akses, harga dan pesanan demo.</p>
+<h3>Atur akun tester</h3><label>Pilih akun</label><select id="targetUser"></select>
+<label>Saldo (Rupiah)</label><input id="targetBalance" type="number" min="0">
+<label>Role</label><input id="targetRole" placeholder="Contoh: VIP, Agen, Moderator">
+<label>Akses khusus (pisahkan dengan koma)</label><input id="targetAccess" placeholder="contoh: produk, pesanan, laporan">
+<div class="actions"><button onclick="saveUserSettings()">Simpan pengaturan akun</button><button class="danger" onclick="disableUser()">Nonaktifkan akun</button></div>
+</div>
+<div class="card"><h3>Atur produk dan harga</h3><div id="priceEditor"></div><button onclick="savePrices()">Simpan harga</button></div>
+<div class="card"><h3>Pengaturan pembayaran</h3>
+<label>Nomor WhatsApp tujuan (format internasional)</label><input id="waNumber" placeholder="628xxxxxxxxxx">
+<label>Nama pemilik QRIS / catatan</label><input id="qrisNote" placeholder="QRIS akan ditambahkan kemudian">
+<label>Gambar QRIS (opsional)</label><input type="file" id="qrisFile" accept="image/*" onchange="previewQR()">
+<div id="qrPreview" class="qr">Belum ada gambar QRIS. Tambahkan nanti melalui panel OWNER.</div>
+<button onclick="savePaymentSettings()">Simpan pengaturan pembayaran</button>
+</div>
+<div class="card"><h3>Semua akun</h3><div id="allUsers" class="tablewrap"></div></div>
+<div class="card"><h3>Semua pesanan</h3><div id="allOrders" class="tablewrap"></div></div>
+</section>
+<section id="bayar" class="page hidden"><div class="card"><h2>Pembayaran</h2><div id="paymentInfo">Pilih pesanan dari menu Pesanan untuk melihat pembayaran.</div></div></section>
+</main></section>
+<footer>BOT KAMIL2Z • V4 DEMO • Bukan sistem pembayaran sungguhan</footer></div>
+<script>
+const OWNER='kamil2z', OWNERPASS='KAMIL2Z123', TESTER='tester01', TESTPASS='TESTER123';
+const defaultProducts=[{name:'Paket 1',price:2000},{name:'Paket 2',price:4000},{name:'Paket 3',price:6000},{name:'Paket 4',price:8000},{name:'Paket 5',price:10000}];
+let current='', pendingOrder=null, qrData='';
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('k2z4_'+k))??d}catch{return d}};
+const put=(k,v)=>localStorage.setItem('k2z4_'+k,JSON.stringify(v));
+function users(){let u=get('users',{});if(!u[TESTER])u[TESTER]={password:TESTPASS,role:'Tester',balance:300000,active:true,access:['produk','pesanan','bayar','profil']};put('users',u);return u}
+function products(){return get('products',defaultProducts)}
+function orders(){return get('orders',[])}
+function wa(){return get('wa','6285880987532')}
+function money(n){return 'Rp'+Number(n||0).toLocaleString('id-ID')}
+function login(){let u=loginUser.value.trim(),p=loginPass.value;let all=users();
+if(u===OWNER&&p===OWNERPASS){current=u;enter();return}
+if(all[u]&&all[u].active!==false&&all[u].password===p){current=u;enter();return}
+authMsg.textContent='Login gagal. Periksa username, password, atau status akun.'}
+function register(){let u=loginUser.value.trim(),p=loginPass.value;if(!u||!p){authMsg.textContent='Isi username dan password.';return}if(u===OWNER||users()[u]){authMsg.textContent='Username sudah digunakan.';return}let all=users();all[u]={password:p,role:'User',balance:0,active:true,access:['produk','pesanan','bayar','profil']};put('users',all);authMsg.textContent='Pendaftaran berhasil. Silakan login.'}
+function enter(){auth.classList.add('hidden');app.classList.remove('hidden');let isOwner=current===OWNER;hello.textContent='Login sebagai '+current;profileUser.textContent=current;let acc=users()[current]||{role:'Owner',balance:0};profileRole.textContent=isOwner?'Owner':acc.role;roleHome.textContent=isOwner?'Owner':acc.role;renderNav();refresh()}
+function renderNav(){let isOwner=current===OWNER;let tabs=[['home','Home'],['produk','Produk'],['pesanan','Pesanan'],['bayar','Pembayaran'],['profil','Profil']];if(isOwner)tabs.push(['owner','Panel OWNER']);nav.innerHTML=tabs.map(([id,n],i)=>`<button class="${i===0?'':'secondary'}" onclick="showPage('${id}',this)">${n}</button>`).join('')}
+function showPage(id,b){document.querySelectorAll('.page').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden');nav.querySelectorAll('button').forEach(x=>x.classList.add('secondary'));b.classList.remove('secondary');if(id==='owner')renderOwner();if(id==='pesanan')renderMyOrders()}
+function refresh(){let a=users()[current]||{balance:0};saldoHome.textContent=money(a.balance);countHome.textContent=orders().filter(o=>o.user===current).length;renderCatalog();renderMyOrders()}
+function renderCatalog(){catalog.innerHTML=products().map((p,i)=>`<div class="tile"><span class="tag">DEMO</span><h3>${p.name}</h3><div class="price">${money(p.price)}</div><button style="width:100%;margin-top:10px" onclick="createOrder(${i})">Pesan</button></div>`).join('')}
+function createOrder(i){let p=products()[i],o={id:'K2Z'+Date.now(),user:current,product:p.name,price:p.price,status:'Menunggu pembayaran',method:'',created:new Date().toLocaleString('id-ID')};let a=orders();a.unshift(o);put('orders',a);pendingOrder=o.id;refresh();openPayment(o.id)}
+function openPayment(id){let o=orders().find(x=>x.id===id);if(!o)return;pendingOrder=id;paymentInfo.innerHTML=`<div class="tile"><b>${o.product}</b><p>${money(o.price)} • ID ${o.id}</p><p>Pilih metode pembayaran:</p><div class="actions"><button onclick="choosePay('${id}','QRIS')">Bayar QRIS</button><button class="secondary" onclick="choosePay('${id}','WhatsApp')">Bayar via WhatsApp</button></div><div id="payDetails"></div></div>`;let b=[...nav.querySelectorAll('button')].find(x=>x.textContent==='Pembayaran');showPage('bayar',b)}
+function choosePay(id,method){let a=orders(),o=a.find(x=>x.id===id);if(!o)return;o.method=method;put('orders',a);if(method==='QRIS'){let details=document.getElementById('payDetails');details.innerHTML=`<div class="qr">${qrData?`<img src="${qrData}" style="max-width:220px;width:100%">`:'QRIS belum dipasang oleh OWNER.'}<p>${get('qrisNote','Silakan hubungi OWNER untuk QRIS.')}</p></div><label>Upload bukti pembayaran (demo)</label><input type="file" accept="image/*" onchange="uploadProof('${id}',this)"><p class="muted">Status pesanan akan menunggu verifikasi OWNER.</p>`}else{let text=encodeURIComponent(`Halo OWNER BOT KAMIL2Z, saya ingin membayar pesanan ${o.id} (${o.product}) sebesar ${money(o.price)}. Username: ${current}.`);let number=wa().replace(/\D/g,'');window.open('https://wa.me/'+number+'?text='+text,'_blank');document.getElementById('payDetails').innerHTML='<p class="status">WhatsApp dibuka untuk menghubungi nomor OWNER.</p>'}renderMyOrders()}
+function uploadProof(id,input){if(!input.files[0])return;let reader=new FileReader();reader.onload=()=>{let a=orders(),o=a.find(x=>x.id===id);if(o){o.proof=true;o.status='Menunggu verifikasi';put('orders',a);renderMyOrders();alert('Bukti tercatat di demo browser.')}};reader.readAsDataURL(input.files[0])}
+function renderMyOrders(){let a=orders().filter(o=>o.user===current);myOrders.innerHTML=a.length?a.map(o=>`<div class="tile"><b>${o.product}</b><p>${money(o.price)} • ${o.id}</p><p class="status">${o.status}</p><small>Metode: ${o.method||'Belum dipilih'} • ${o.created}</small><button class="secondary" style="width:100%;margin-top:8px" onclick="openPayment('${o.id}')">Lihat pembayaran</button></div>`).join(''):'Belum ada pesanan.'}
+function renderOwner(){let u=users();targetUser.innerHTML=Object.keys(u).map(x=>`<option>${x}</option>`).join('');loadTarget();targetUser.onchange=loadTarget;priceEditor.innerHTML=products().map((p,i)=>`<label>${p.name}</label><input type="number" min="2000" max="10000" step="1000" id="price${i}" value="${p.price}">`).join('');allUsers.innerHTML='<table><tr><th>Username</th><th>Role</th><th>Saldo</th><th>Status</th></tr>'+Object.entries(u).map(([n,a])=>`<tr><td>${n}</td><td>${a.role}</td><td>${money(a.balance)}</td><td>${a.active===false?'Nonaktif':'Aktif'}</td></tr>`).join('')+'</table>';allOrders.innerHTML='<table><tr><th>ID / User</th><th>Produk</th><th>Harga</th><th>Status</th><th>Ubah status</th></tr>'+orders().map(o=>`<tr><td>${o.id}<br>${o.user}</td><td>${o.product}</td><td>${money(o.price)}</td><td>${o.status}</td><td><select onchange="setOrderStatus('${o.id}',this.value)"><option>${o.status}</option><option>Diproses</option><option>Selesai</option><option>Ditolak</option></select></td></tr>`).join('')+'</table>';waNumber.value=wa();qrisNote.value=get('qrisNote','')}
+function loadTarget(){let a=users()[targetUser.value];if(!a)return;targetBalance.value=a.balance||0;targetRole.value=a.role||'User';targetAccess.value=(a.access||[]).join(', ')}
+function saveUserSettings(){let all=users(),a=all[targetUser.value];if(!a)return;a.balance=Math.max(0,Number(targetBalance.value)||0);a.role=targetRole.value.trim()||'User';a.access=targetAccess.value.split(',').map(x=>x.trim()).filter(Boolean);put('users',all);renderOwner();refresh();alert('Pengaturan akun demo disimpan.')}
+function disableUser(){let all=users(),name=targetUser.value;if(name===OWNER){alert('OWNER tidak dapat dinonaktifkan.');return}all[name].active=false;put('users',all);renderOwner();alert('Akun dinonaktifkan di demo.')}
+function savePrices(){let p=products().map((x,i)=>({...x,price:Math.min(10000,Math.max(2000,Number(document.getElementById('price'+i).value)||2000))}));put('products',p);renderCatalog();alert('Harga demo disimpan.')}
+function previewQR(){let f=qrisFile.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{qrData=r.result;qrPreview.innerHTML=`<img src="${qrData}" style="max-width:220px;width:100%">`};r.readAsDataURL(f)}
+function savePaymentSettings(){let n=waNumber.value.replace(/\D/g,'');if(n.length<9){alert('Masukkan nomor WhatsApp yang valid.');return}put('wa',n);put('qrisNote',qrisNote.value);if(qrData)put('qrisImage',qrData);alert('Pengaturan pembayaran tersimpan di browser ini.')}
+function setOrderStatus(id,s){let a=orders(),o=a.find(x=>x.id===id);if(o){o.status=s;put('orders',a);renderOwner();renderMyOrders()}}
+function logout(){current='';app.classList.add('hidden');auth.classList.remove('hidden');loginPass.value=''}
+qrData=get('qrisImage','');if(qrData)qrPreview.innerHTML=`<img src="${qrData}" style="max-width:220px;width:100%">`;
+</script></body></html>
